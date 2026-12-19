@@ -6,4 +6,4 @@ build/
 dist/
 *.spec.bak
 
-resources/ffmpeg/*.exe
+resources/ffmpeg/*
