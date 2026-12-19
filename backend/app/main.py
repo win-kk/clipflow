@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from . import db
-from .core import DATA_DIR, get_cookie_browser, set_cookie_browser
+from .core import DATA_DIR, get_cookie_browser, get_download_dir, set_cookie_browser, set_download_dir
 from .engine import cancel
 from .services import metadata, create_job
 
@@ -54,16 +54,22 @@ class DownloadInput(UrlInput):
     quality: str = "1080"
 
 class SettingsInput(BaseModel):
-    cookies_from_browser: str = ""
+    cookies_from_browser: str | None = None
+    download_dir: str | None = None
 
 @app.get("/api/settings")
 def settings():
-    return {"cookies_from_browser": get_cookie_browser()}
+    return {"cookies_from_browser": get_cookie_browser(), "download_dir": get_download_dir()}
 
 @app.put("/api/settings")
 def update_settings(body: SettingsInput):
     try:
-        return {"cookies_from_browser": set_cookie_browser(body.cookies_from_browser)}
+        result = {"cookies_from_browser": get_cookie_browser(), "download_dir": get_download_dir()}
+        if body.cookies_from_browser is not None:
+            result["cookies_from_browser"] = set_cookie_browser(body.cookies_from_browser)
+        if body.download_dir is not None:
+            result["download_dir"] = set_download_dir(body.download_dir)
+        return result
     except ValueError as exc:
         raise HTTPException(400, str(exc))
 
@@ -103,6 +109,6 @@ def stop(job_id: str):
 def file(job_id: str):
     job = db.get_job(job_id)
     if not job or job["status"] != "completed" or not job.get("filename"): raise HTTPException(404,"Completed file not found.")
-    path = Path(DATA_DIR) / "downloads" / job["filename"]
+    path = Path(get_download_dir()) / job["filename"]
     if not path.is_file(): raise HTTPException(404,"File is no longer available.")
     return FileResponse(path, filename=path.name)
