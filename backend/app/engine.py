@@ -1,7 +1,7 @@
-import os, threading
+import threading
 from pathlib import Path
 import yt_dlp
-from .core import DATA_DIR, MAX_DOWNLOAD_MB
+from .core import DATA_DIR, MAX_DOWNLOAD_MB, ytdlp_auth_options
 
 _cancel = {}
 
@@ -31,6 +31,7 @@ def run_download(job, update):
         "progress_hooks": [hook], "quiet": True, "no_warnings": True,
         "restrictfilenames": True,
     }
+    opts.update(ytdlp_auth_options())
     if job["format"] == "audio":
         opts.update({"format":"bestaudio/best","postprocessors":[{"key":"FFmpegExtractAudio","preferredcodec":"mp3","preferredquality":"192"}]})
     else:
