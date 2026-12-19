@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "tauri:dev": "tauri dev --config ../src-tauri/tauri.conf.json",
-    "tauri:build": "cd .. && npx --prefix frontend tauri icon assets/clipflow.svg --output src-tauri/icons && npx --prefix frontend tauri build --config src-tauri/tauri.conf.json"
+    "tauri:build": "cd .. && npx --prefix frontend tauri icon assets/clipflow.svg --output src-tauri/icons && cd frontend && tauri build --config ../src-tauri/tauri.conf.json"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",
