@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: clipflow-api
+    runtime: docker
+    repo: https://github.com/win-kk/clipflow
+    branch: main
+    dockerContext: .
+    dockerfilePath: ./backend/Dockerfile
+    plan: starter
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: CLIPFLOW_DATA_DIR
+        value: /data
+      - key: CLIPFLOW_WORKERS
+        value: "2"
+      - key: CLIPFLOW_MAX_DOWNLOAD_MB
+        value: "1024"
+    disk:
+      name: clipflow-data
+      mountPath: /data
+      sizeGB: 1
+
+  - type: web
+    name: clipflow-web
+    runtime: docker
+    repo: https://github.com/win-kk/clipflow
+    branch: main
+    dockerContext: .
+    dockerfilePath: ./frontend/Dockerfile
+    plan: starter
+    region: singapore
+    healthCheckPath: /
+    envVars:
+      - key: BACKEND_URL
+        value: http://clipflow-api:8000
