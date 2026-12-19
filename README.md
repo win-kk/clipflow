@@ -15,6 +15,48 @@ A self-hosted video downloader interface powered by [yt-dlp](https://github.com/
 - Optional local browser-cookie support for yt-dlp authentication.
 - Docker Compose setup for local/self-hosted use.
 
+## Windows desktop app (Tauri)
+
+The standalone Windows app is being developed on the `desktop-app` branch. It runs the downloader on your own PC; the Render website is separate.
+
+Requirements: Windows 10/11, Python 3.11+, Node.js 20+, Rust stable, and the Microsoft WebView2 Runtime. An internet connection is required for the build script to download FFmpeg. FFmpeg is bundled into the local backend executable; users do not need a separate FFmpeg installation.
+
+1. Clone the desktop branch:
+
+```powershell
+git clone -b desktop-app https://github.com/win-kk/clipflow.git
+cd clipflow
+```
+
+2. Build the local backend executable and bundle FFmpeg:
+
+```powershell
+./backend/build-desktop.ps1
+```
+
+3. Install the Python backend dependencies and frontend packages, then run the desktop app in development mode:
+
+```powershell
+py -m pip install -r backend/requirements-dev.txt
+cd frontend
+npm install
+npm run tauri:dev
+```
+
+For a production Windows installer, run this from the `frontend` directory:
+
+```powershell
+npm run tauri:build
+```
+
+The build generates branded Tauri icons and creates an NSIS installer under `src-tauri/target/release/bundle/nsis/`. The backend executable is bundled as a Tauri resource. The app stores its database and settings under `%LOCALAPPDATA%\\ClipFlow`; the download folder can be changed in the desktop settings.
+
+Optional browser-cookie access is configured inside the desktop app. Cookie contents are read locally by yt-dlp and are not uploaded. Browser profile encryption and browser locks can prevent access, so this feature is not guaranteed to work on every machine.
+
+**Build status:** The Windows build workflow is configured in GitHub Actions, but the installer must pass a Windows runner build and a real Windows installation test before this branch should be treated as a release.
+
+See [DESKTOP_APP_PLAN.md](DESKTOP_APP_PLAN.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for implementation and bundled-software notes.
+
 ## Local setup on Windows (recommended for personal use)
 
 This mode runs the frontend and backend on your Windows PC. Downloads are saved on your PC, and optional browser cookies are read locally by yt-dlp. Cookies are never sent to ClipFlow's hosted website or stored in the repository.

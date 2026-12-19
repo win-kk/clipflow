@@ -1,7 +1,7 @@
 import threading
 from pathlib import Path
 import yt_dlp
-from .core import DATA_DIR, MAX_DOWNLOAD_MB, ytdlp_auth_options
+from .core import DATA_DIR, MAX_DOWNLOAD_MB, get_download_dir, ytdlp_auth_options
 
 _cancel = {}
 
@@ -15,7 +15,7 @@ def run_download(job, update):
     job_id = job["id"]
     event = threading.Event()
     _cancel[job_id] = event
-    outdir = Path(DATA_DIR) / "downloads"
+    outdir = Path(get_download_dir())
     outdir.mkdir(parents=True, exist_ok=True)
     def hook(data):
         if event.is_set(): raise Cancelled("Download cancelled")
