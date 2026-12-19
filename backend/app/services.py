@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import yt_dlp
 from . import db
 from .engine import run_download
-from .core import WORKERS, validate_url
+from .core import WORKERS, validate_url, ytdlp_auth_options
 
 pool = ThreadPoolExecutor(max_workers=WORKERS)
 
@@ -13,6 +13,7 @@ def now(): return datetime.now(timezone.utc).isoformat()
 def metadata(url):
     url = validate_url(url)
     opts = {"quiet":True,"no_warnings":True,"skip_download":True,"noplaylist":True}
+    opts.update(ytdlp_auth_options())
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=False)
     return {"title":info.get("title") or "Untitled","duration":info.get("duration"),
