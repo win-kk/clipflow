@@ -34,7 +34,7 @@ Turn ClipFlow into a standalone Windows desktop application while retaining the 
 
 1. [x] Desktop shell scaffold and desktop-aware API routing.
 2. [x] Development-mode Python API launcher, per-launch token, localhost-only binding, and child-process cleanup.
-3. [ ] Package the Python backend with PyInstaller and configure Tauri's bundled sidecar for production.
+3. [x] Add a PyInstaller one-file build spec and Windows build script; configure Tauri to bundle the executable.\n4. [ ] Build and validate the executable on Windows, then test the production Tauri bundle.
 4. Bundle/provision FFmpeg and test browser-cookie access on Windows.
 5. Build and sign (if a certificate is available) the Windows installer.
 6. Run clean-machine tests and update user documentation.
@@ -47,8 +47,8 @@ Turn ClipFlow into a standalone Windows desktop application while retaining the 
 - The first release targets Windows 10/11. macOS and Linux can be considered later.
 
 
-## Current implementation status
+## Windows backend packaging\n\nFrom PowerShell, run `./backend/build-desktop.ps1` at the repository root. This installs the desktop build requirements and creates `backend/dist/clipflow-backend.exe`. The Tauri bundle configuration includes that executable at `backend/clipflow-backend.exe`; release builds launch it directly, while debug builds still launch `desktop_launcher.py` with the locally installed Python runtime. The executable is not committed to Git.\n\n## Current implementation status
 
 The `desktop-app` branch now starts the Python backend automatically during Tauri development, stores data under `%LOCALAPPDATA%\\ClipFlow`, binds the API to `127.0.0.1:8765`, and protects API requests with a random token generated for each app launch. The frontend retrieves that token through a Tauri command. The backend child process is terminated when the Tauri state is dropped.
 
-**This is a development integration, not a distributable desktop app yet.** It currently expects Python 3.11+ to be installed and the repository's `backend` folder to be present. A production build must replace this with a PyInstaller executable bundled as a Tauri sidecar, bundle/provision FFmpeg, and verify clean-machine installation. Origin/Host validation and download-folder settings are also still outstanding.
+**This is a development integration, not a distributable desktop app yet.** It currently expects Python 3.11+ to be installed and the repository's `backend` folder to be present. The PyInstaller build and Tauri resource mapping are now in place, but the executable has not yet been built or tested on Windows. FFmpeg bundling/provisioning, clean-machine installation, and Origin/Host validation remain outstanding. Origin/Host validation and download-folder settings are also still outstanding.
