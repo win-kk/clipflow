@@ -13,6 +13,34 @@ COOKIES_FROM_BROWSER = os.getenv("CLIPFLOW_COOKIES_FROM_BROWSER", "").strip().lo
 SUPPORTED_COOKIE_BROWSERS = {"chrome", "edge", "firefox", "brave", "opera", "vivaldi", "chromium"}
 SETTINGS_PATH = Path(DATA_DIR) / "settings.json"
 
+def get_download_dir() -> str:
+    try:
+        saved = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+        value = str(saved.get("download_dir", "")).strip()
+        if value:
+            return value
+    except (OSError, ValueError, TypeError):
+        pass
+    return str(Path(DATA_DIR) / "downloads")
+
+def set_download_dir(directory: str) -> str:
+    directory = directory.strip()
+    if not directory:
+        raise ValueError("Choose a download folder.")
+    target = Path(directory).expanduser()
+    if not target.is_absolute():
+        raise ValueError("Download folder must be an absolute path.")
+    target.mkdir(parents=True, exist_ok=True)
+    settings = {}
+    try:
+        settings = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        pass
+    settings["download_dir"] = str(target.resolve())
+    Path(DATA_DIR).mkdir(parents=True, exist_ok=True)
+    SETTINGS_PATH.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    return str(target.resolve())
+
 def get_cookie_browser() -> str:
     global COOKIES_FROM_BROWSER
     try:
@@ -32,10 +60,13 @@ def set_cookie_browser(browser: str) -> str:
     if browser and browser not in SUPPORTED_COOKIE_BROWSERS:
         raise ValueError("Unsupported browser selection.")
     Path(DATA_DIR).mkdir(parents=True, exist_ok=True)
-    SETTINGS_PATH.write_text(
-        json.dumps({"cookies_from_browser": browser}, indent=2),
-        encoding="utf-8",
-    )
+    settings = {}
+    try:
+        settings = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        pass
+    settings["cookies_from_browser"] = browser
+    SETTINGS_PATH.write_text(json.dumps(settings, indent=2), encoding="utf-8")
     COOKIES_FROM_BROWSER = browser
     return browser
 
