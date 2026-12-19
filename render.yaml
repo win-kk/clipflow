@@ -6,20 +6,16 @@ services:
     branch: main
     dockerContext: .
     dockerfilePath: ./backend/Dockerfile
-    plan: starter
+    plan: free
     region: singapore
     healthCheckPath: /api/health
     envVars:
       - key: CLIPFLOW_DATA_DIR
-        value: /data
+        value: /tmp/clipflow-data
       - key: CLIPFLOW_WORKERS
-        value: "2"
+        value: "1"
       - key: CLIPFLOW_MAX_DOWNLOAD_MB
         value: "1024"
-    disk:
-      name: clipflow-data
-      mountPath: /data
-      sizeGB: 1
 
   - type: web
     name: clipflow-web
