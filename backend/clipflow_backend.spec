@@ -2,6 +2,9 @@
 from PyInstaller.utils.hooks import collect_all
 
 datas = []
+license_file = os.path.join(SPECPATH, 'resources', 'ffmpeg', 'FFMPEG-LICENSE.txt')
+if os.path.isfile(license_file):
+    datas.append((license_file, 'ffmpeg'))
 binaries = []
 import os
 ffmpeg_dir = os.path.join(SPECPATH, 'resources', 'ffmpeg')
