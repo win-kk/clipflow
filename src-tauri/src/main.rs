@@ -1,9 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::{
+    net::TcpStream,
     path::PathBuf,
     process::{Child, Command},
     sync::Mutex,
+    thread,
+    time::Duration,
 };
 use tauri::{Manager, State};
 use uuid::Uuid;
@@ -54,12 +57,30 @@ fn start_backend(app: &tauri::App, token: &str) -> Result<Child, Box<dyn std::er
     }
 }
 
+fn wait_for_backend(child: &mut Child) -> Result<(), Box<dyn std::error::Error>> {
+    for _ in 0..80 {
+        if TcpStream::connect(("127.0.0.1", 8765)).is_ok() {
+            return Ok(());
+        }
+        if let Some(status) = child.try_wait()? {
+            return Err(format!("ClipFlow backend exited during startup: {status}").into());
+        }
+        thread::sleep(Duration::from_millis(250));
+    }
+    Err("ClipFlow backend did not become ready within 20 seconds.".into())
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
             let token = Uuid::new_v4().to_string();
-            let child = start_backend(app, &token)
+            let mut child = start_backend(app, &token)
                 .expect("Could not start the ClipFlow backend. Check the installation and try again.");
+            if let Err(error) = wait_for_backend(&mut child) {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(error.into());
+            }
             app.manage(AppState {
                 api_token: token,
                 backend: Mutex::new(child),
