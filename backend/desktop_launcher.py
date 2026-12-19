@@ -1,5 +1,6 @@
 """Local desktop API launcher for ClipFlow."""
 import os
+import sys
 from pathlib import Path
 
 def main() -> None:
@@ -9,6 +10,11 @@ def main() -> None:
     (app_data / "downloads").mkdir(exist_ok=True)
     os.environ["CLIPFLOW_DATA_DIR"] = str(app_data)
     os.environ["CLIPFLOW_DESKTOP_MODE"] = "1"
+    # FFmpeg is bundled inside the PyInstaller executable in release builds.
+    bundled = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
+    ffmpeg_dir = bundled / "ffmpeg"
+    if ffmpeg_dir.is_dir():
+        os.environ["PATH"] = str(ffmpeg_dir) + os.pathsep + os.environ.get("PATH", "")
 
     import uvicorn
     uvicorn.run(
