@@ -4,8 +4,9 @@ services:
     runtime: docker
     repo: https://github.com/win-kk/clipflow
     branch: main
+    rootDir: backend
     dockerContext: .
-    dockerfilePath: ./backend/Dockerfile
+    dockerfilePath: ./Dockerfile
     plan: free
     region: singapore
     healthCheckPath: /api/health
@@ -22,11 +23,12 @@ services:
     runtime: docker
     repo: https://github.com/win-kk/clipflow
     branch: main
+    rootDir: frontend
     dockerContext: .
-    dockerfilePath: ./frontend/Dockerfile
+    dockerfilePath: ./Dockerfile
     plan: free
     region: singapore
     healthCheckPath: /
     envVars:
       - key: BACKEND_URL
-        value: http://clipflow-api:8000
+        value: http://clipflow-api-xifn:8000
