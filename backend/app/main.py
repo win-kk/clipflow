@@ -1,13 +1,18 @@
+import os
+import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel
 from . import db
 from .core import DATA_DIR
 from .engine import cancel
 from .services import metadata, create_job
+
+DESKTOP_MODE = os.getenv("CLIPFLOW_DESKTOP_MODE") == "1"
+API_TOKEN = os.getenv("CLIPFLOW_API_TOKEN", "")
 
 @asynccontextmanager
 async def lifespan(app):
@@ -15,7 +20,22 @@ async def lifespan(app):
     yield
 
 app = FastAPI(title="ClipFlow API", version="1.0.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "tauri://localhost", "http://tauri.localhost"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
+)
+
+@app.middleware("http")
+async def desktop_auth(request: Request, call_next):
+    if DESKTOP_MODE:
+        supplied = request.headers.get("authorization", "")
+        expected = f"Bearer {API_TOKEN}"
+        if not API_TOKEN or not secrets.compare_digest(supplied, expected):
+            from fastapi.responses import JSONResponse
+            return JSONResponse({"detail": "Unauthorized local app request."}, status_code=401)
+    return await call_next(request)
 
 class UrlInput(BaseModel):
     url: str
