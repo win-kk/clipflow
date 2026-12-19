@@ -5,3 +5,5 @@ venv/
 build/
 dist/
 *.spec.bak
+
+resources/ffmpeg/*.exe
