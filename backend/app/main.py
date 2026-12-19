@@ -59,10 +59,14 @@ class SettingsInput(BaseModel):
 
 @app.get("/api/settings")
 def settings():
+    if not DESKTOP_MODE:
+        raise HTTPException(404, "Desktop settings are only available in the local app.")
     return {"cookies_from_browser": get_cookie_browser(), "download_dir": get_download_dir()}
 
 @app.put("/api/settings")
 def update_settings(body: SettingsInput):
+    if not DESKTOP_MODE:
+        raise HTTPException(404, "Desktop settings are only available in the local app.")
     try:
         result = {"cookies_from_browser": get_cookie_browser(), "download_dir": get_download_dir()}
         if body.cookies_from_browser is not None:
