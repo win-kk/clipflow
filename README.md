@@ -34,9 +34,10 @@ cd clipflow
 ./backend/build-desktop.ps1
 ```
 
-3. Install frontend packages and run the desktop app in development mode:
+3. Install the Python backend dependencies and frontend packages, then run the desktop app in development mode:
 
 ```powershell
+py -m pip install -r backend/requirements-dev.txt
 cd frontend
 npm install
 npm run tauri:dev
