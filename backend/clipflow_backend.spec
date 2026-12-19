@@ -12,6 +12,9 @@ for binary in ('ffmpeg.exe', 'ffprobe.exe'):
     candidate = os.path.join(ffmpeg_dir, binary)
     if os.path.isfile(candidate):
         binaries.append((candidate, 'ffmpeg'))
+if os.path.isdir(ffmpeg_dir):
+    for candidate in __import__('glob').glob(os.path.join(ffmpeg_dir, '*.dll')):
+        binaries.append((candidate, 'ffmpeg'))
 hiddenimports = ["app.main", "app.db", "app.core", "app.engine", "app.services", "sqlite3"]
 
 for package in (
