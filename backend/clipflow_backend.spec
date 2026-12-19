@@ -9,7 +9,7 @@ for binary in ('ffmpeg.exe', 'ffprobe.exe'):
     candidate = os.path.join(ffmpeg_dir, binary)
     if os.path.isfile(candidate):
         binaries.append((candidate, 'ffmpeg'))
-hiddenimports = []
+hiddenimports = ["app.main", "app.db", "app.core", "app.engine", "app.services", "sqlite3"]
 
 for package in (
     "yt_dlp",
