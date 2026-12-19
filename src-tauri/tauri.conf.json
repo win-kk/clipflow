@@ -29,7 +29,12 @@
     "targets": [
       "nsis"
     ],
-    "icon": [],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
     "resources": {
       "../backend/dist/clipflow-backend.exe": "backend/clipflow-backend.exe"
     }
