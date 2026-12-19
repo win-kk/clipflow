@@ -29,6 +29,16 @@ app.add_middleware(
 
 @app.middleware("http")
 async def desktop_auth(request: Request, call_next):
+    if DESKTOP_MODE:
+        host = request.headers.get("host", "").lower()
+        if host not in {"127.0.0.1:8765", "localhost:8765"}:
+            from fastapi.responses import JSONResponse
+            return JSONResponse({"detail": "Invalid local API host."}, status_code=403)
+        origin = request.headers.get("origin")
+        allowed_origins = {"tauri://localhost", "http://tauri.localhost", "http://localhost:5173"}
+        if origin and origin not in allowed_origins:
+            from fastapi.responses import JSONResponse
+            return JSONResponse({"detail": "Origin is not allowed."}, status_code=403)
     if DESKTOP_MODE and request.method != "OPTIONS":
         supplied = request.headers.get("authorization", "")
         expected = f"Bearer {API_TOKEN}"
