@@ -3,6 +3,12 @@ from PyInstaller.utils.hooks import collect_all
 
 datas = []
 binaries = []
+import os
+ffmpeg_dir = os.path.join(SPECPATH, 'resources', 'ffmpeg')
+for binary in ('ffmpeg.exe', 'ffprobe.exe'):
+    candidate = os.path.join(ffmpeg_dir, binary)
+    if os.path.isfile(candidate):
+        binaries.append((candidate, 'ffmpeg'))
 hiddenimports = []
 
 for package in (
