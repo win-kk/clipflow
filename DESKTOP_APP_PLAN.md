@@ -6,6 +6,11 @@ Ship a standalone Windows 10/11 desktop app using the existing React UI and Pyth
 
 ## Architecture
 
+## Default user experience
+
+The default URL workflow is preview-first: pasting a URL and pressing Preview fetches metadata only. It does not enqueue a download. The user reviews the title, thumbnail, duration, and extractor, chooses video/audio and quality, then explicitly presses Download. Keep this behavior as the default; do not add automatic downloads on paste.
+
+
 - Tauri 2 desktop shell and NSIS installer.
 - React + TypeScript + Vite frontend.
 - FastAPI + yt-dlp local backend, launched as a PyInstaller executable in release builds.
