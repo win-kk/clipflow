@@ -79,7 +79,7 @@ fn main() {
             if let Err(error) = wait_for_backend(&mut child) {
                 let _ = child.kill();
                 let _ = child.wait();
-                return Err(error.into());
+                return Err(error);
             }
             app.manage(AppState {
                 api_token: token,
