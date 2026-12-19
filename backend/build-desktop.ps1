@@ -10,7 +10,20 @@ $ZipPath = Join-Path $env:TEMP "clipflow-ffmpeg-essentials.zip"
 $ExtractDir = Join-Path $env:TEMP "clipflow-ffmpeg-extract"
 $FfmpegUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
 Write-Host "Downloading FFmpeg essentials..."
-Invoke-WebRequest -Uri $FfmpegUrl -OutFile $ZipPath
+$Downloaded = $false
+for ($Attempt = 1; $Attempt -le 5; $Attempt++) {
+    try {
+        Invoke-WebRequest -Uri $FfmpegUrl -OutFile $ZipPath -TimeoutSec 180
+        $Downloaded = $true
+        break
+    } catch {
+        if ($Attempt -eq 5) { throw }
+        $Delay = 10 * $Attempt
+        Write-Warning "FFmpeg download attempt $Attempt failed. Retrying in $Delay seconds..."
+        Start-Sleep -Seconds $Delay
+    }
+}
+if (-not $Downloaded) { throw "Unable to download FFmpeg after five attempts." }
 if (Test-Path $ExtractDir) { Remove-Item $ExtractDir -Recurse -Force }
 Expand-Archive -Path $ZipPath -DestinationPath $ExtractDir -Force
 $FfmpegExe = Get-ChildItem $ExtractDir -Filter ffmpeg.exe -Recurse | Select-Object -First 1
