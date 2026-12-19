@@ -1,12 +1,12 @@
 # PyInstaller one-file build for the ClipFlow local API.
 from PyInstaller.utils.hooks import collect_all
+import os
 
 datas = []
 license_file = os.path.join(SPECPATH, 'resources', 'ffmpeg', 'FFMPEG-LICENSE.txt')
 if os.path.isfile(license_file):
     datas.append((license_file, 'ffmpeg'))
 binaries = []
-import os
 ffmpeg_dir = os.path.join(SPECPATH, 'resources', 'ffmpeg')
 for binary in ('ffmpeg.exe', 'ffprobe.exe'):
     candidate = os.path.join(ffmpeg_dir, binary)
