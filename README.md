@@ -43,7 +43,7 @@ npm install
 npm run tauri:dev
 ```
 
-For a production Windows installer, run:
+For a production Windows installer, run this from the `frontend` directory:
 
 ```powershell
 npm run tauri:build
