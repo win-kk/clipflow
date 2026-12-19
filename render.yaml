@@ -28,7 +28,7 @@ services:
     branch: main
     dockerContext: .
     dockerfilePath: ./frontend/Dockerfile
-    plan: starter
+    plan: free
     region: singapore
     healthCheckPath: /
     envVars:
