@@ -18,6 +18,7 @@ $FfprobeExe = Get-ChildItem $ExtractDir -Filter ffprobe.exe -Recurse | Select-Ob
 if (-not $FfmpegExe -or -not $FfprobeExe) { throw "FFmpeg archive did not contain ffmpeg.exe and ffprobe.exe." }
 Copy-Item $FfmpegExe.FullName (Join-Path $ResourceDir "ffmpeg.exe") -Force
 Copy-Item $FfprobeExe.FullName (Join-Path $ResourceDir "ffprobe.exe") -Force
+Get-ChildItem $FfmpegExe.DirectoryName -Filter "*.dll" | ForEach-Object { Copy-Item $_.FullName $ResourceDir -Force }
 $FfmpegLicense = Get-ChildItem $ExtractDir -Filter "LICENSE*" -Recurse | Select-Object -First 1
 if ($FfmpegLicense) {
     Copy-Item $FfmpegLicense.FullName (Join-Path $ResourceDir "FFMPEG-LICENSE.txt") -Force
