@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from . import db
-from .core import DATA_DIR
+from .core import DATA_DIR, get_cookie_browser, set_cookie_browser
 from .engine import cancel
 from .services import metadata, create_job
 
@@ -42,6 +42,20 @@ class UrlInput(BaseModel):
 class DownloadInput(UrlInput):
     format: str = "video"
     quality: str = "1080"
+
+class SettingsInput(BaseModel):
+    cookies_from_browser: str = ""
+
+@app.get("/api/settings")
+def settings():
+    return {"cookies_from_browser": get_cookie_browser()}
+
+@app.put("/api/settings")
+def update_settings(body: SettingsInput):
+    try:
+        return {"cookies_from_browser": set_cookie_browser(body.cookies_from_browser)}
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
 
 @app.get("/api/health")
 def health(): return {"status":"ok"}
