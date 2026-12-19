@@ -2,53 +2,74 @@
 
 ## Goal
 
-Turn ClipFlow into a standalone Windows desktop application while retaining the existing React UI and Python/yt-dlp download engine.
+Ship a standalone Windows 10/11 desktop app using the existing React UI and Python/yt-dlp engine. Keep the public Render website separate.
 
 ## Architecture
 
-- **Tauri 2**: native Windows application shell and installer.
-- **React + TypeScript + Vite**: reuse the existing frontend.
-- **Python + FastAPI + yt-dlp**: run locally as a bundled sidecar process.
-- **FFmpeg**: bundled or provisioned locally for merging and audio conversion.
-- **SQLite**: store history and downloaded files under the user's application data directory.
+- Tauri 2 desktop shell and NSIS installer.
+- React + TypeScript + Vite frontend.
+- FastAPI + yt-dlp local backend, launched as a PyInstaller executable in release builds.
+- FFmpeg + ffprobe bundled into the backend executable.
+- SQLite, settings, and default downloads under `%LOCALAPPDATA%\\ClipFlow`.
 
-## User experience
+## Implemented in the repository
 
-1. Install ClipFlow for Windows.
-2. Launch the app; it starts its local API automatically.
-3. Paste a supported URL, preview it, choose video/audio and quality.
-4. Download directly to a user-selected local folder.
-5. Optionally select a supported browser profile for yt-dlp cookie access.
+- [x] Tauri desktop shell and desktop-aware API routing.
+- [x] Development launcher and release executable launcher.
+- [x] Per-launch random API bearer token.
+- [x] Localhost-only backend binding, Host validation, and Origin allowlist in desktop mode.
+- [x] Startup wait so the UI is not shown before the local API accepts connections.
+- [x] Persistent local browser-cookie preference (Chrome, Edge, Firefox, Brave, Opera, Vivaldi, Chromium).
+- [x] Persistent download-folder preference and API support.
+- [x] PyInstaller one-file build specification.
+- [x] Windows build script that downloads FFmpeg, copies its license notice, and builds the backend executable.
+- [x] Tauri resource mapping for the backend executable.
+- [x] Branded SVG source and Tauri icon-generation command.
+- [x] Windows installer CI job and downloadable workflow artifact.
+- [x] CI limited to pull requests and manual workflow dispatch to reduce email noise.
+- [x] Desktop build instructions and third-party notices.
 
-## Security requirements
+## Remaining validation before release
 
-- Bind the local API to 127.0.0.1 only.
-- Never expose the API on 0.0.0.0 in desktop mode.
-- Keep browser cookies on the user's PC; never upload or log cookie contents.
-- Add a per-launch local API token and validate Origin/Host before shipping.
-- Keep downloads and SQLite data in the user's application data directory, not inside the installation directory.
-- Do not silently read cookies: make authentication optional and explain what it does.
-- Only support downloads users are authorized to make; respect platform terms and applicable law.
+- [ ] Run the Windows GitHub Actions job and fix any build failures.
+- [ ] Download and install the generated NSIS installer on a clean Windows 10/11 machine.
+- [ ] Verify backend startup, app shutdown, and restart behavior.
+- [ ] Verify video/audio downloads, FFmpeg merging, and actual file extensions.
+- [ ] Verify browser-cookie access on Chrome and Edge; document platform limitations.
+- [ ] Verify custom download folder and persistence after app restart.
+- [ ] Add automated tests for desktop settings and request-origin/Host protections.
+- [ ] Review FFmpeg build configuration and satisfy all applicable third-party license obligations before redistribution.
+- [ ] Add release signing only if a Windows code-signing certificate is available.
 
-## Milestones
+## Security notes
 
-1. [x] Desktop shell scaffold and desktop-aware API routing.
-2. [x] Development-mode Python API launcher, per-launch token, localhost-only binding, and child-process cleanup.
-3. [x] Add a PyInstaller one-file build spec and Windows build script; configure Tauri to bundle the executable.\n4. [ ] Build and validate the executable on Windows, then test the production Tauri bundle.
-4. Bundle/provision FFmpeg and test browser-cookie access on Windows.
-5. Build and sign (if a certificate is available) the Windows installer.
-6. Run clean-machine tests and update user documentation.
+- Desktop backend binds only to `127.0.0.1:8765`.
+- Every desktop launch creates a random API token. The frontend retrieves it through a Tauri command and sends it as a bearer token.
+- Desktop API requests validate the Host header and allow only the app's expected Origin values.
+- Browser cookies are optional and read locally by yt-dlp. Cookie contents are never stored in ClipFlow settings or sent to a server.
+- URL validation blocks local/private IP destinations, but URL validation is defense in depth and must be tested against DNS rebinding and redirect behavior before public hosting.
+- Desktop settings endpoints are disabled on the hosted API.
+- Only download content the user owns or is authorized to save. Respect platform terms and applicable law.
 
-## Important constraints
+## Build
 
-- The public Render deployment remains separate and unchanged.
-- Cloud hosting does not perform desktop downloads.
-- Browser-cookie extraction can fail due to browser locks, profile encryption, or platform restrictions; it is not a guarantee of access.
-- The first release targets Windows 10/11. macOS and Linux can be considered later.
+From the repository root in PowerShell:
 
+```powershell
+./backend/build-desktop.ps1
+cd frontend
+npm install
+npm run tauri:dev
+```
 
-## Windows backend packaging\n\nFrom PowerShell, run `./backend/build-desktop.ps1` at the repository root. This installs the desktop build requirements and creates `backend/dist/clipflow-backend.exe`. The Tauri bundle configuration includes that executable at `backend/clipflow-backend.exe`; release builds launch it directly, while debug builds still launch `desktop_launcher.py` with the locally installed Python runtime. The executable is not committed to Git.\n\n## Current implementation status
+For the production Windows installer:
 
-The `desktop-app` branch now starts the Python backend automatically during Tauri development, stores data under `%LOCALAPPDATA%\\ClipFlow`, binds the API to `127.0.0.1:8765`, and protects API requests with a random token generated for each app launch. The frontend retrieves that token through a Tauri command. The backend child process is terminated when the Tauri state is dropped.
+```powershell
+npm run tauri:build
+```
 
-**This is a development integration, not a distributable desktop app yet.** It currently expects Python 3.11+ to be installed and the repository's `backend` folder to be present. The PyInstaller build and Tauri resource mapping are now in place, but the executable has not yet been built or tested on Windows. The desktop UI now has an optional browser-cookie selector for Chrome, Edge, Firefox, Brave, Opera, Vivaldi, and Chromium. The selected browser name is saved in the local ClipFlow settings file; cookie contents are not saved. FFmpeg bundling/provisioning, clean-machine installation, and Origin/Host validation remain outstanding. Origin/Host validation and download-folder settings are also still outstanding.
+The installer is expected under `src-tauri/target/release/bundle/nsis/`. The Windows CI workflow uploads it as the `ClipFlow-Windows-Installer` artifact when the build succeeds.
+
+## Known limitations
+
+This branch is not yet a verified release. The installer has not been proven on a clean Windows machine. Browser cookie decryption depends on browser version, profile, and Windows security behavior. FFmpeg is downloaded during build, so builds require internet access. Windows code signing is not configured.
