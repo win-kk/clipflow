@@ -7,6 +7,18 @@ MAX_DOWNLOAD_MB = int(os.getenv("CLIPFLOW_MAX_DOWNLOAD_MB", "1024"))
 WORKERS = max(1, int(os.getenv("CLIPFLOW_WORKERS", "2")))
 DATA_DIR = os.getenv("CLIPFLOW_DATA_DIR", "/data")
 ALLOWED_HOSTS = {h.strip().lower() for h in os.getenv("CLIPFLOW_ALLOWED_HOSTS", "").split(",") if h.strip()}
+COOKIES_FROM_BROWSER = os.getenv("CLIPFLOW_COOKIES_FROM_BROWSER", "").strip().lower()
+SUPPORTED_COOKIE_BROWSERS = {"chrome", "edge", "firefox", "brave", "opera", "vivaldi", "chromium"}
+
+def ytdlp_auth_options() -> dict:
+    """Read browser cookies locally; never upload or persist cookie contents."""
+    if not COOKIES_FROM_BROWSER:
+        return {}
+    if COOKIES_FROM_BROWSER not in SUPPORTED_COOKIE_BROWSERS:
+        raise ValueError(
+            "Unsupported browser for cookies. Use chrome, edge, firefox, brave, opera, vivaldi, or chromium."
+        )
+    return {"cookiesfrombrowser": (COOKIES_FROM_BROWSER, None, None, None)}
 
 def validate_url(value: str) -> str:
     parsed = urlparse(value.strip())
