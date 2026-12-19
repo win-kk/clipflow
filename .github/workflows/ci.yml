@@ -1,9 +1,8 @@
 name: CI
 on:
-  push:
-    branches: [main, desktop-app]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 jobs:
   backend:
     runs-on: ubuntu-latest
