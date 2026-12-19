@@ -29,7 +29,7 @@ app.add_middleware(
 
 @app.middleware("http")
 async def desktop_auth(request: Request, call_next):
-    if DESKTOP_MODE:
+    if DESKTOP_MODE and request.method != "OPTIONS":
         supplied = request.headers.get("authorization", "")
         expected = f"Bearer {API_TOKEN}"
         if not API_TOKEN or not secrets.compare_digest(supplied, expected):
