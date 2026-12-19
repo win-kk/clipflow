@@ -27,20 +27,39 @@ fn get_api_token(state: State<'_, AppState>) -> String {
     state.api_token.clone()
 }
 
+fn start_backend(app: &tauri::App, token: &str) -> Result<Child, Box<dyn std::error::Error>> {
+    #[cfg(debug_assertions)]
+    {
+        let backend_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../backend");
+        let script = backend_dir.join("desktop_launcher.py");
+        let child = Command::new("python")
+            .arg(script)
+            .current_dir(&backend_dir)
+            .env("CLIPFLOW_API_TOKEN", token)
+            .spawn()?;
+        return Ok(child);
+    }
+
+    #[cfg(not(debug_assertions))]
+    {
+        let executable = app
+            .path()
+            .resource_dir()?
+            .join("backend")
+            .join("clipflow-backend.exe");
+        let child = Command::new(executable)
+            .env("CLIPFLOW_API_TOKEN", token)
+            .spawn()?;
+        return Ok(child);
+    }
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
             let token = Uuid::new_v4().to_string();
-            // Development launcher. Production packaging will replace this Python
-            // invocation with the bundled PyInstaller sidecar.
-            let backend_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../backend");
-            let script = backend_dir.join("desktop_launcher.py");
-            let child = Command::new("python")
-                .arg(script)
-                .current_dir(&backend_dir)
-                .env("CLIPFLOW_API_TOKEN", &token)
-                .spawn()
-                .expect("Could not start the ClipFlow Python backend. Install Python 3.11+.");
+            let child = start_backend(app, &token)
+                .expect("Could not start the ClipFlow backend. Check the installation and try again.");
             app.manage(AppState {
                 api_token: token,
                 backend: Mutex::new(child),
